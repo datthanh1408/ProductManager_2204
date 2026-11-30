@@ -8,7 +8,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class ProductAdapter(
-    private val danhSach: MutableList<Product>
+    private val danhSach: MutableList<Product>,
+    private val onDelete: (Int) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ViewHolder>() {
 
     // Ánh xạ các View trong item_product.xml
@@ -47,6 +48,17 @@ class ProductAdapter(
         holder.txtTenSP.text = sp.tenSP_2204
         holder.txtMaSP.text = "Mã: ${sp.maSP_2204}"
         holder.txtSoLuong.text = "Số lượng: ${sp.soLuong_2204}"
+        // Nhấn giữ một sản phẩm để yêu cầu xóa
+        holder.itemView.setOnLongClickListener {
+
+            val viTri = holder.bindingAdapterPosition
+
+            if (viTri != RecyclerView.NO_POSITION) {
+                onDelete(viTri)
+            }
+
+            true
+        }
     }
 
     // Số phần tử của danh sách

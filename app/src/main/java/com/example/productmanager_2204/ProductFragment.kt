@@ -37,7 +37,9 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
             LinearLayoutManager(requireContext())
 
         // Kết nối dữ liệu với Adapter
-        adapter = ProductAdapter(danhSach)
+        adapter = ProductAdapter(danhSach) { viTri ->
+            xoaSanPham_2204(viTri)
+        }
 
         // Gán Adapter cho RecyclerView
         rvProduct.adapter = adapter
@@ -139,5 +141,41 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
         view?.findViewById<TextView>(R.id.txtThongKe)
             ?.text = "$soSP sản phẩm | Tổng SL: $tongSL"
     }
+
+    private fun xoaSanPham_2204(viTri: Int) {
+
+        // Kiểm tra vị trí hợp lệ
+        if (viTri !in danhSach.indices) return
+
+        // Lấy sản phẩm được chọn
+        val sp = danhSach[viTri]
+
+        // Hiển thị Dialog xác nhận
+        AlertDialog.Builder(requireContext())
+            .setTitle("Xác nhận xóa")
+            .setMessage("Bạn có muốn xóa ${sp.tenSP_2204} không?")
+
+            .setPositiveButton("Xóa") { _, _ ->
+
+                // Tìm đúng đối tượng cần xóa
+                val index = danhSach.indexOfFirst { it === sp }
+
+                if (index >= 0) {
+
+                    // Xóa khỏi dữ liệu RAM
+                    danhSach.removeAt(index)
+
+                    // Cập nhật RecyclerView
+                    adapter.notifyItemRemoved(index)
+
+                    // Cập nhật thống kê
+                    thongKe_2204()
+                }
+            }
+
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
 
 }
