@@ -76,31 +76,57 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
 
         dialog.show()
 
+
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             .setOnClickListener {
 
-                // Đọc dữ liệu người dùng nhập
                 val ma = edtMa.text.toString().trim()
                 val ten = edtTen.text.toString().trim()
-
-                // Chuyển sang số nguyên an toàn
                 val sl = edtSL.text.toString()
                     .trim().toIntOrNull()
 
-                if (sl == null) {
-                    edtSL.error = "Nhập số nguyên"
+                // Xóa thông báo lỗi cũ
+                edtMa.error = null
+                edtTen.error = null
+                edtSL.error = null
+
+                // Kiểm tra mã rỗng
+                if (ma.isEmpty()) {
+                    edtMa.error = "Không được bỏ trống"
                     return@setOnClickListener
                 }
 
-                // Tạo đối tượng và thêm vào RAM
+                // Kiểm tra trùng mã
+                if (danhSach.any {
+                        it.maSP_2204.equals(ma, ignoreCase = true)
+                    }) {
+                    edtMa.error = "Mã sản phẩm đã tồn tại"
+                    return@setOnClickListener
+                }
+
+                // Kiểm tra độ dài tên
+                if (ten.length !in 2..40) {
+                    edtTen.error = "Tên phải từ 2 đến 40 ký tự"
+                    return@setOnClickListener
+                }
+
+                // Kiểm tra số lượng
+                if (sl == null || sl !in 1..99) {
+                    edtSL.error = "Số lượng phải từ 1 đến 99"
+                    return@setOnClickListener
+                }
+
+                // Thêm nếu dữ liệu hợp lệ
                 danhSach.add(Product(ma, ten, sl))
 
-                // Cập nhật RecyclerView
+                // Cập nhật giao diện
                 adapter.notifyItemInserted(danhSach.lastIndex)
+
                 thongKe_2204()
 
                 dialog.dismiss()
             }
+
     }
     private fun thongKe_2204() {
 
