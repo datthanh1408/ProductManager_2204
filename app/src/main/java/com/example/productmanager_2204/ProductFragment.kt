@@ -5,6 +5,9 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.widget.Button
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 
 class ProductFragment : Fragment(R.layout.fragment_product) {
 
@@ -38,5 +41,64 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
 
         // Gán Adapter cho RecyclerView
         rvProduct.adapter = adapter
+        view.findViewById<Button>(R.id.btnThem)
+            .setOnClickListener {
+                themSanPham_2204()
+            }
+
     }
+
+    private fun themSanPham_2204() {
+
+        // Lấy giao diện XML của Dialog
+        val dialogView = layoutInflater.inflate(
+            R.layout.dialog_add_product, null
+        )
+
+        // Ánh xạ các ô nhập
+        val edtMa =
+            dialogView.findViewById<EditText>(R.id.edtMaSP)
+
+        val edtTen =
+            dialogView.findViewById<EditText>(R.id.edtTenSP)
+
+        val edtSL =
+            dialogView.findViewById<EditText>(R.id.edtSoLuong)
+
+        // Tạo Dialog
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("Thêm sản phẩm")
+            .setView(dialogView)
+            .setPositiveButton("Thêm", null)
+            .setNegativeButton("Hủy", null)
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+
+                // Đọc dữ liệu người dùng nhập
+                val ma = edtMa.text.toString().trim()
+                val ten = edtTen.text.toString().trim()
+
+                // Chuyển sang số nguyên an toàn
+                val sl = edtSL.text.toString()
+                    .trim().toIntOrNull()
+
+                if (sl == null) {
+                    edtSL.error = "Nhập số nguyên"
+                    return@setOnClickListener
+                }
+
+                // Tạo đối tượng và thêm vào RAM
+                danhSach.add(Product(ma, ten, sl))
+
+                // Cập nhật RecyclerView
+                adapter.notifyItemInserted(danhSach.lastIndex)
+
+                dialog.dismiss()
+            }
+    }
+
 }
