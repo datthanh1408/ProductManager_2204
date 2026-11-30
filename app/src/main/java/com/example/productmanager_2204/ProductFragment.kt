@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
-
+import android.widget.TextView
 class ProductFragment : Fragment(R.layout.fragment_product) {
 
     // Danh sách dữ liệu lưu trong RAM
@@ -41,6 +41,7 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
 
         // Gán Adapter cho RecyclerView
         rvProduct.adapter = adapter
+        thongKe_2204()
         view.findViewById<Button>(R.id.btnThem)
             .setOnClickListener {
                 themSanPham_2204()
@@ -96,9 +97,21 @@ class ProductFragment : Fragment(R.layout.fragment_product) {
 
                 // Cập nhật RecyclerView
                 adapter.notifyItemInserted(danhSach.lastIndex)
+                thongKe_2204()
 
                 dialog.dismiss()
             }
+    }
+    private fun thongKe_2204() {
+
+        // Đếm số sản phẩm
+        val soSP = danhSach.size
+
+        // Tính tổng số lượng
+        val tongSL = danhSach.sumOf { it.soLuong_2204 }
+
+        view?.findViewById<TextView>(R.id.txtThongKe)
+            ?.text = "$soSP sản phẩm | Tổng SL: $tongSL"
     }
 
 }
